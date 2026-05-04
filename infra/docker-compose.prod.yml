@@ -1,0 +1,62 @@
+# Production override stub — see infra/DEPLOY.md for migration guidance.
+# Merge with docker-compose.yml for a production-like deployment:
+#   docker compose --project-directory infra \
+#     -f infra/docker-compose.yml -f infra/docker-compose.prod.yml up -d
+#
+# Fill in the TODO sections before deploying to any public environment.
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # postgres — replace with managed Postgres (Supabase, Neon, Railway) on PaaS
+  # ---------------------------------------------------------------------------
+  # TODO: remove the postgres service block entirely and point POSTGRES_* env
+  # vars at the managed instance's connection string.
+
+  # ---------------------------------------------------------------------------
+  # redis — replace with managed Redis (Railway, Upstash) on PaaS
+  # ---------------------------------------------------------------------------
+  # TODO: remove the redis service block entirely and point REDIS_URL at the
+  # managed instance.
+
+  # ---------------------------------------------------------------------------
+  # backend-api
+  # ---------------------------------------------------------------------------
+  backend-api:
+    # Remove debug bind-mounts; use named volume for scans (or object storage)
+    volumes:
+      - recipe-scans:/app/scans:rw
+    # Production resource limits
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
+  # ---------------------------------------------------------------------------
+  # extraction-worker
+  # ---------------------------------------------------------------------------
+  extraction-worker:
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+
+  # ---------------------------------------------------------------------------
+  # meal-plan-worker
+  # ---------------------------------------------------------------------------
+  meal-plan-worker:
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+
+  # ---------------------------------------------------------------------------
+  # ollama — override port binding; do NOT expose on host in production
+  # ---------------------------------------------------------------------------
+  ollama:
+    ports: []    # remove host port exposure
+    deploy:
+      resources:
+        limits:
+          memory: 6g
+    # TODO: configure GPU if hosted on a GPU-capable machine (Fly.io GPU machine)

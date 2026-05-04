@@ -301,3 +301,139 @@ Ensure the system can grow as more recipes are added over time"
 **Context**: CONSTRUCTION - U0 Code Generation Part 2 complete (all 18 steps); awaiting user approval
 
 ---
+
+## U0 Code Generation — User Approval
+**Timestamp**: 2026-05-03T18:10:00Z
+**User Input**: "2"
+**AI Response**: U0 Code Generation approved. U0 per-unit loop complete (Infrastructure Design N/A — library). Transitioning to U5 Infrastructure per-unit loop. Functional Design skipped for U5 (no business logic / no domain models). Starting U5 NFR Requirements.
+**Context**: CONSTRUCTION - U0 complete; U5 Infrastructure per-unit loop starting
+
+---
+
+## U5 NFR Requirements — Plan Created, Awaiting Answers
+**Timestamp**: 2026-05-03T18:20:00Z
+**User Input**: [Awaiting answers to U5-nfr-requirements-plan.md]
+**AI Response**: Created aidlc-docs/construction/plans/U5-nfr-requirements-plan.md with 10 questions covering: (Q1) file storage — local volume vs MinIO; (Q2) Postgres image — pgvector/pgvector:pg17 vs custom; (Q3) Redis persistence — none vs RDB vs AOF; (Q4) Ollama model management — init container pull script vs baked image vs manual; (Q5) secrets — .env file vs Docker secrets; (Q6) internal network security — shared-secret header + network segmentation vs token-only; (Q7) Compose profiles — three profiles (dev/ci/full) vs two vs none; (Q8) migration runner — dedicated service vs U1 entrypoint vs init container; (Q9) resource limits — soft comments vs hard limits vs none; (Q10) future hosting — local-only vs PaaS vs VPS. Each question carries a recommendation calibrated for a single-contributor portfolio project.
+**Context**: CONSTRUCTION - U5 NFR Requirements Part 1, plan created — awaiting answers
+
+---
+
+## U5 NFR Requirements — Answers Received, Artefacts Generated, Awaiting Approval
+**Timestamp**: 2026-05-03T18:30:00Z
+**User Input**: "approve all reccomendations except for question 3"
+**AI Response**: Recorded answers: Q1=A (local volume), Q2=A (pgvector/pgvector:pg17), Q3=B (RDB persistence — user's choice, differs from recommendation A which was no persistence), Q4=A (init container pull), Q5=A (.env file), Q6=A (shared-secret + network segmentation), Q7=A (three profiles: dev/ci/full), Q8=A (dedicated migrations service), Q9=A (soft resource comments), Q10=B (future PaaS). No contradictions — Q3=B is fully compatible with all other answers. Generated nfr-requirements.md (10 NFR groups: STG, PG, REDIS, OLLAMA, SEC, NET, PROF, MIG, RES, CLOUD with named requirements NFR-U5-*) and tech-stack-decisions.md (8 TS-U5 entries covering Docker Compose, Postgres, Redis, Ollama, secrets, network topology, tooling, file layout). Security extension: SECURITY-01..03 fully addressed; SECURITY-04..15 marked N/A for infra config. PBT: N/A for infra unit; MODEL_MODE=stub CI requirement satisfied by NFR-U5-PROF-02. Awaiting user approval.
+**Context**: CONSTRUCTION - U5 NFR Requirements complete, awaiting user approval
+
+---
+
+## U5 NFR Requirements — Revisions Applied (Compose Profiles, Redis AUTH)
+**Timestamp**: 2026-05-03T18:40:00Z
+**User Input**: "the biggest issue is Q7 / Compose profiles. The NFR says dev is 'default — no --profile flag needed,' but the tech-stack doc says the file uses Compose profiles: blocks for dev, ci, and full. In Docker Compose, services assigned to a profile do not start unless that profile is enabled. So either keep the normal dev services unprofiled and only use ci/full for overrides, or require COMPOSE_PROFILES=dev in .env.example / make up. Right now the wording is internally inconsistent. Second, Redis AUTH via requirepass ${REDIS_PASSWORD} inside redis.conf needs care. Redis itself will not expand Compose environment variables inside a bind-mounted config file unless you generate the config first or invoke Redis with env substitution. The simpler pattern is to pass the password through the Redis command, or create a small entrypoint script that renders redis.conf from a template. As written, it may literally set the password to ${REDIS_PASSWORD}."
+**AI Response**: Applied two revisions. (1) Compose profiles: dropped the three-profile scheme (dev/ci/full) — assigning core services to a named `dev` profile was incorrect because Docker Compose does not start profiled services by default. Revised to: all core services (Postgres, Redis, migrations, U1, U2, U3) carry no `profiles:` key (always start); only `ollama` and `ollama-init` declare `profiles: [with-ollama]`. `MODEL_MODE` in `.env` (default: `stub`) controls worker behaviour; CI just runs `docker compose up` without `--profile with-ollama`. `make up-full` adds `COMPOSE_PROFILES=with-ollama`. NFR-U5-PROF-01..06 and TS-U5-04 profile row updated. (2) Redis AUTH: removed `requirepass ${REDIS_PASSWORD}` from redis.conf (Redis does not expand env vars in a bind-mounted config file, so it would literally set the password to the unexpanded string `${REDIS_PASSWORD}`). Revised to pass `--requirepass "${REDIS_PASSWORD}"` via the Compose `command:` field, which Docker Compose DOES interpolate from env_file before handing the command to the container. NFR-U5-REDIS-04 and TS-U5-03 auth row updated. Awaiting user approval.
+**Context**: CONSTRUCTION - U5 NFR Requirements revised, awaiting user approval
+
+---
+
+## U5 NFR Requirements — User Approval (Post-Revision)
+**Timestamp**: 2026-05-03T18:50:00Z
+**User Input**: "approved"
+**AI Response**: U5 NFR Requirements marked complete. aidlc-state.md updated. Proceeding to U5 NFR Design.
+**Context**: CONSTRUCTION - U5 NFR Requirements approved, transitioning to NFR Design
+
+---
+
+## U5 NFR Design — Plan Created, Awaiting Answers
+**Timestamp**: 2026-05-03T18:55:00Z
+**User Input**: [Awaiting answers to U5-nfr-design-plan.md]
+**AI Response**: Created aidlc-docs/construction/plans/U5-nfr-design-plan.md with 5 focused questions: (Q1) restart policy — unless-stopped vs on-failure vs always; (Q2) worker unhealthy signal for MODEL_MODE=strict — exit non-zero vs health-check probe vs both; (Q3) Redis eviction policy — noeviction vs allkeys-lru vs volatile-lru (flagged that allkeys-lru can silently drop queued jobs); (Q4) connection pooling — SQLAlchemy only vs PgBouncer; (Q5) Ollama host port exposure — expose on localhost for dev vs never. Recommendations: Q1=A (unless-stopped), Q2=A (exit non-zero), Q3=A (noeviction — job queues should fail loudly), Q4=A (SQLAlchemy pool only for MVP), Q5=A (expose on host in with-ollama profile only).
+**Context**: CONSTRUCTION - U5 NFR Design Part 1, plan created — awaiting answers
+
+---
+
+## U5 NFR Design — Answers Received, Artefacts Generated, Awaiting Approval
+**Timestamp**: 2026-05-03T19:05:00Z
+**User Input**: "approve all recommendations"
+**AI Response**: Recorded answers Q1=A through Q5=A. No contradictions. Generated two NFR Design artefacts. nfr-design-patterns.md: 7 named patterns — DP-U5-RESTART-01 (unless-stopped), DP-U5-STRICT-01 (exit-non-zero for MODEL_MODE=strict with cross-unit obligation to U2/U3), DP-U5-REDIS-02 (noeviction correction — amends allkeys-lru from NFR requirements), DP-U5-POOL-01 (SQLAlchemy only, cross-unit note to U1), DP-U5-OLLAMA-02 (host port on with-ollama profile), DP-U5-HEALTH-01 (health-check definitions per service type), DP-U5-ENV-01 (Compose interpolation rule — secrets via command:/environment:, not config files). logical-components.md: full service inventory (8 services), named volumes (4), three-network topology diagram, startup dependency chain (Compose depends_on conditions), per-service Compose YAML sketches, supporting file inventory (11 files), and 5 cross-unit obligations (X-U5-01..05) to be mirrored in U1/U2/U3 Functional Design. Notable: DP-U5-REDIS-02 amends NFR-U5-REDIS-05 from allkeys-lru to noeviction. Awaiting user approval.
+**Context**: CONSTRUCTION - U5 NFR Design complete, awaiting user approval
+
+---
+
+## U5 NFR Design — Revisions Applied (Ollama port binding, Compose dependency chain)
+**Timestamp**: 2026-05-03T19:10:00Z
+**User Input**: "Ollama port binding is inconsistent. The logical components doc correctly binds Ollama to localhost with '127.0.0.1:11434:11434', but the design patterns doc shows '11434:11434' and says Docker Desktop binds to 127.0.0.1 by default. Do not rely on that. Use the explicit binding everywhere: ports: ['127.0.0.1:11434:11434']. The startup dependency chain still implies workers depend on ollama-init even without the profile. The YAML snippets for workers omit ollama-init, which is good, but the dependency diagram/text still shows ollama-init → workers and claims Compose ignores depends_on references to profile-excluded services. That can be fragile or invalid depending on Compose resolution. Better say: workers always start in stub mode by default; when with-ollama + MODEL_MODE=strict is used, the Compose override/profile wiring adds the ollama-init dependency."
+**AI Response**: Applied two revisions. (1) Port binding: changed `11434:11434` to `127.0.0.1:11434:11434` in nfr-design-patterns.md DP-U5-OLLAMA-02; removed the Docker-Desktop-default assumption; added explanation that explicit binding is portable across Mac/Windows/Linux. (2) Dependency chain: removed the claim that Compose ignores depends_on for profile-excluded services (not guaranteed across Compose versions). Revised to a two-tier model: base `docker-compose.yml` has NO depends_on: ollama-init on workers (they start in stub mode by default with no Ollama dependency); a new `docker-compose.with-ollama.yml` override file adds the ollama-init dependency to both workers. `make up-full` merges the override: `COMPOSE_PROFILES=with-ollama docker compose -f docker-compose.yml -f docker-compose.with-ollama.yml up`. Updated startup dependency chain diagram, worker YAML snippet comment, file inventory (added docker-compose.with-ollama.yml), and Makefile row in logical-components.md. Awaiting user approval.
+**Context**: CONSTRUCTION - U5 NFR Design revised, awaiting user approval
+
+---
+
+## U5 NFR Design — User Approval (Post-Revision)
+**Timestamp**: 2026-05-03T19:15:00Z
+**User Input**: "approved continue"
+**AI Response**: U5 NFR Design marked complete. aidlc-state.md updated. Proceeding to U5 Infrastructure Design.
+**Context**: CONSTRUCTION - U5 NFR Design approved, transitioning to Infrastructure Design
+
+---
+
+## U5 Infrastructure Design — Plan Created, Awaiting Answers
+**Timestamp**: 2026-05-03T19:18:00Z
+**User Input**: [Awaiting answers to U5-infrastructure-design-plan.md]
+**AI Response**: Created aidlc-docs/construction/plans/U5-infrastructure-design-plan.md with 2 questions: (Q1) log rotation — per-service Compose logging block vs daemon.json vs none; (Q2) backup triggering — manual make backup vs scheduled container vs host cron. Recommendations: Q1=A (per-service logging block, no daemon changes needed), Q2=A (manual make backup, no cron complexity for a local-only project).
+**Context**: CONSTRUCTION - U5 Infrastructure Design, plan created — awaiting answers
+
+---
+
+## U5 Infrastructure Design — Answers Received, Artefacts Generated, Awaiting Approval
+**Timestamp**: 2026-05-04T09:00:00Z
+**User Input**: "approve all recommendations"
+**AI Response**: Recorded Q1=A (per-service logging block with YAML anchor), Q2=A (manual make backup). Generated two infrastructure design artefacts. infrastructure-design.md: full annotated Compose YAML spec for all 8 services (postgres, redis, migrations, backend-api, extraction-worker, meal-plan-worker, ollama, ollama-init) including x-logging YAML anchor, redis.conf spec (noeviction), initdb SQL files, ollama-init.sh, backup.sh, .env.example with all 13 required vars, and docker-compose.with-ollama.yml override spec. deployment-architecture.md: environment table (default/full/CI/limited), container network ASCII diagram, startup sequence for both dev and full modes, volume lifecycle table, full Makefile target reference, operational runbook (first-time setup, daily dev, AI integration test, migration management, Redis inspection, emergency reset), security checklist (7 items), and future PaaS migration notes. Awaiting user approval.
+**Context**: CONSTRUCTION - U5 Infrastructure Design complete, awaiting user approval
+
+---
+
+## U5 Infrastructure Design — Revisions Applied (Paths, env_file, SQL, backup.sh, volume name, up-full note)
+**Timestamp**: 2026-05-04T09:15:00Z
+**User Input**: "The biggest issue is paths in the Makefile/runbook versus the Compose file location. [...] env_file: .env [...] Postgres health user SQL is likely wrong [...] backup script environment issue [...] named volume in backup.sh is hard-coded as nonnas-cookbook_recipe-scans [...] make up-full explicitly say full strict testing requires both COMPOSE_PROFILES=with-ollama and MODEL_MODE=strict"
+**AI Response**: Applied six revisions. (1) Path convention: added COMPOSE Makefile variable `docker compose --project-directory infra -f infra/docker-compose.yml`; all Makefile targets and runbook commands now use this variable or explicit flags — no bare `docker compose` from repo root. (2) env_file: kept as `env_file: .env` (resolves relative to project directory infra/ via --project-directory); added explanatory note in infrastructure-design.md preamble. (3) 02-healthuser.sql removed: shell vars not expanded in Postgres init SQL; health check uses pg_isready/superuser so the role was unused; noted that U1 Alembic migrations should create app roles instead. (4) backup.sh: added `set -a; source infra/.env; set +a` at top, COMPOSE variable matching Makefile, and comment on volume name stability. (5) Volume name: added explicit comment that `nonnas-cookbook_recipe-scans` is stable because `name: nonnas-cookbook` is fixed in the Compose file; documented the assumption. (6) make up-full env table row: changed "Configurable via .env" to "Must set MODEL_MODE=strict in infra/.env"; added note that Ollama running does not automatically enable strict mode — workers remain in stub mode until MODEL_MODE is explicitly changed. Awaiting user approval.
+**Context**: CONSTRUCTION - U5 Infrastructure Design revised, awaiting user approval
+
+---
+
+## U5 Infrastructure Design — Revisions Applied (restore commands, shell target env expansion)
+**Timestamp**: 2026-05-04T09:25:00Z
+**User Input**: "Restore commands still use bare docker compose. [...] make shell-db / make shell-redis may not load .env for shell expansion."
+**AI Response**: Applied two revisions. (1) Restore procedure in infrastructure-design.md Section 10: replaced bare `docker compose exec -T postgres pg_restore ... < file` with a three-step pattern using the same COMPOSE flags as the Makefile; Step 1 copies the dump into the container via `$(COMPOSE) cp`, Step 2 restores using container-side env expansion `sh -c 'pg_restore -U "$POSTGRES_USER"'` (the container already has these vars from env_file), Step 3 removes the temp file; added COMPOSE variable definition comment above the snippet. (2) shell-db and shell-redis Makefile target rows in deployment-architecture.md: changed from `exec postgres psql -U $$POSTGRES_USER` (which would require the Makefile's shell to have those vars) to `exec postgres sh -lc 'psql -U "$$POSTGRES_USER"'` so variable expansion happens inside the container's shell, where the vars are already present from env_file injection. Awaiting user approval.
+**Context**: CONSTRUCTION - U5 Infrastructure Design revised (2nd pass), awaiting user approval
+
+---
+
+## U5 Infrastructure Design — User Approval (Post-Revision)
+**Timestamp**: 2026-05-04T09:30:00Z
+**User Input**: "approved continue"
+**AI Response**: U5 Infrastructure Design marked complete. aidlc-state.md updated. Proceeding to U5 Code Generation.
+**Context**: CONSTRUCTION - U5 Infrastructure Design approved, transitioning to Code Generation
+
+---
+
+## U5 Code Generation — Part 1 (Planning) Complete, Awaiting Approval
+**Timestamp**: 2026-05-04T09:35:00Z
+**User Input**: [Awaiting approval of U5-code-generation-plan.md]
+**AI Response**: Created aidlc-docs/construction/plans/U5-code-generation-plan.md. 14 steps across 7 phases: Phase A (Steps 1-4) core Compose stack — docker-compose.yml, docker-compose.with-ollama.yml, docker-compose.prod.yml, docker-compose.limits.yml; Phase B (Steps 5-6) service config — redis.conf, 01-extensions.sql; Phase C (Steps 7-8) scripts — ollama-init.sh, backup.sh; Phase D (Steps 9-10) environment — .env.example, infra/.gitignore; Phase E (Step 11) Makefile at repo root with all targets and check-env validator; Phase F (Steps 12-13) docs — infra/README.md, infra/DEPLOY.md; Phase G (Step 14) code summary. All decisions resolved in infrastructure design; no further design choices needed in Part 2.
+**Context**: CONSTRUCTION - U5 Code Generation Part 1 (Planning), awaiting plan approval
+
+---
+
+## U5 Code Generation Plan — Approved, Part 2 Starting
+**Timestamp**: 2026-05-04T09:40:00Z
+**User Input**: "approved"
+**AI Response**: U5 Code Generation plan approved. Executing Part 2 — generating all 14 files in order, marking each [x] immediately upon completion.
+**Context**: CONSTRUCTION - U5 Code Generation Part 2 starting
+
+---
+
+## U5 Code Generation — Part 2 Complete, Awaiting Approval
+**Timestamp**: 2026-05-04T09:50:00Z
+**User Input**: [Awaiting approval of U5 Code Generation]
+**AI Response**: Generated all 14 files across 7 phases. Phase A (Steps 1-4): docker-compose.yml (all 8 services with health checks, restart policies, networks, x-logging anchor, commented resource blocks), docker-compose.with-ollama.yml (worker depends_on override), docker-compose.prod.yml (stub production override), docker-compose.limits.yml (hard memory limits). Phase B (Steps 5-6): redis.conf (RDB persistence, noeviction, no requirepass), 01-extensions.sql (vector + pg_trgm + HNSW comment). Phase C (Steps 7-8): ollama-init.sh (executable, sources env via Compose injection), backup.sh (executable, sources infra/.env explicitly, uses COMPOSE var, volume name comment). Phase D (Steps 9-10): .env.example (13 vars), infra/.gitignore (.env + backups/). Phase E (Step 11): Makefile with COMPOSE variable, check-env Python validator that catches CHANGE_ME placeholders, reset target with confirmation prompt, all 12 targets. Phase F (Steps 12-13): infra/README.md (quickstart, target table, volume/backup notes), infra/DEPLOY.md (PaaS migration stub, restore procedure). Phase G (Step 14): code-summary.md (file inventory, design decisions table, X-U5-01..05 obligations). All 14 plan checkboxes marked [x]. Awaiting user approval.
+**Context**: CONSTRUCTION - U5 Code Generation complete, awaiting user approval
+
+---

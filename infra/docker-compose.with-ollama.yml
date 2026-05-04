@@ -1,0 +1,22 @@
+# Merge this file with docker-compose.yml when starting the full stack with Ollama.
+# Usage: make up-full
+#   expands to: COMPOSE_PROFILES=with-ollama docker compose \
+#     --project-directory infra -f infra/docker-compose.yml \
+#     -f infra/docker-compose.with-ollama.yml up -d
+#
+# This override adds the ollama-init dependency to the workers so models are
+# guaranteed available before any Ollama inference call. It is NOT present in
+# the base file because ollama-init does not exist in the default stack
+# (profiles: [with-ollama]), and relying on Compose to ignore a depends_on
+# reference to a profile-excluded service is fragile across Compose versions.
+
+services:
+  extraction-worker:
+    depends_on:
+      ollama-init:
+        condition: service_completed_successfully
+
+  meal-plan-worker:
+    depends_on:
+      ollama-init:
+        condition: service_completed_successfully

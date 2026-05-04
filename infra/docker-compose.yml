@@ -1,0 +1,232 @@
+name: nonnas-cookbook
+
+volumes:
+  postgres-data:
+  redis-data:
+  ollama-models:
+  recipe-scans:
+
+networks:
+  public-net:
+  backend-internal:
+    internal: true          # not reachable from host
+  data-net:
+    internal: true          # not reachable from host
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # postgres
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: pgvector/pgvector:${PGVECTOR_IMAGE_TAG:-0.7.0-pg17}
+    restart: unless-stopped
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    networks:
+      - data-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    command: >
+      postgres
+      -c max_connections=100
+      -c shared_buffers=256MB
+    logging: *default-logging
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 1g
+
+  # ---------------------------------------------------------------------------
+  # redis
+  # ---------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    command: >
+      redis-server /usr/local/etc/redis/redis.conf
+      --requirepass "${REDIS_PASSWORD}"
+    networks:
+      - data-net
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --no-auth-warning -a \"${REDIS_PASSWORD}\" ping | grep PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    logging: *default-logging
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 512m
+
+  # ---------------------------------------------------------------------------
+  # migrations (one-shot — runs alembic, then exits)
+  # ---------------------------------------------------------------------------
+  migrations:
+    image: ${BACKEND_API_IMAGE:-backend-api:dev}
+    restart: "no"
+    command: alembic -c /app/alembic.ini upgrade head
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - data-net
+    env_file: .env
+
+  # ---------------------------------------------------------------------------
+  # backend-api (U1)
+  # ---------------------------------------------------------------------------
+  backend-api:
+    image: ${BACKEND_API_IMAGE:-backend-api:dev}
+    restart: unless-stopped
+    ports:
+      - "8000:8000"           # public API — /internal/* NOT exposed here
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    networks:
+      - public-net
+      - backend-internal
+      - data-net
+    env_file: .env
+    volumes:
+      - recipe-scans:/app/scans:rw
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging: *default-logging
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 512m
+
+  # ---------------------------------------------------------------------------
+  # extraction-worker (U2)
+  # ---------------------------------------------------------------------------
+  extraction-worker:
+    image: ${EXTRACTION_WORKER_IMAGE:-extraction-worker:dev}
+    restart: unless-stopped
+    depends_on:
+      backend-api:
+        condition: service_healthy
+      # ollama-init dependency added by docker-compose.with-ollama.yml (make up-full)
+    networks:
+      - backend-internal
+      - data-net
+    env_file: .env
+    environment:
+      MODEL_MODE: ${MODEL_MODE:-stub}
+    volumes:
+      - recipe-scans:/app/scans:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f 'python.*worker' || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
+    logging: *default-logging
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 2g
+
+  # ---------------------------------------------------------------------------
+  # meal-plan-worker (U3)
+  # ---------------------------------------------------------------------------
+  meal-plan-worker:
+    image: ${MEAL_PLAN_WORKER_IMAGE:-meal-plan-worker:dev}
+    restart: unless-stopped
+    depends_on:
+      backend-api:
+        condition: service_healthy
+      # ollama-init dependency added by docker-compose.with-ollama.yml (make up-full)
+    networks:
+      - backend-internal
+      - data-net
+    env_file: .env
+    environment:
+      MODEL_MODE: ${MODEL_MODE:-stub}
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f 'python.*worker' || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
+    logging: *default-logging
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 2g
+
+  # ---------------------------------------------------------------------------
+  # ollama  (only with --profile with-ollama / make up-full)
+  # ---------------------------------------------------------------------------
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    profiles: [with-ollama]
+    ports:
+      - "127.0.0.1:11434:11434"   # explicit localhost binding; omitted in prod override
+    volumes:
+      - ollama-models:/root/.ollama
+    networks:
+      - data-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:11434/api/tags || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    logging: *default-logging
+    # GPU passthrough (NVIDIA only) — uncomment when OLLAMA_GPU=true:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+    #     limits:
+    #       memory: 6g
+
+  # ---------------------------------------------------------------------------
+  # ollama-init  (one-shot model pull — only with --profile with-ollama)
+  # ---------------------------------------------------------------------------
+  ollama-init:
+    image: ollama/ollama:latest
+    restart: "no"
+    profiles: [with-ollama]
+    entrypoint: ["/bin/bash", "/scripts/ollama-init.sh"]
+    depends_on:
+      ollama:
+        condition: service_healthy
+    volumes:
+      - ollama-models:/root/.ollama
+      - ./scripts/ollama-init.sh:/scripts/ollama-init.sh:ro
+    networks:
+      - data-net
+    env_file: .env

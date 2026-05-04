@@ -5,7 +5,9 @@
       "Read(//Users/catherinehealy/.aidlc-rule-details/construction/**)",
       "Read(//Users/catherinehealy/**)",
       "Bash(grep -n -B2 -A 25 \"^### \\\\`LabelEntry\\\\`\\\\|^### \\\\`Ingredient\\\\`\\\\|^### \\\\`ConfidenceReport\\\\`\\\\|^### \\\\`ConfidenceLevel\\\\`\\\\|^### \\\\`MealPlanDay\\\\`\\\\|^### \\\\`MealSlot\\\\`\\\\|^### \\\\`ShoppingList\\\\`\\\\|^### \\\\`ShoppingListItem\\\\`\\\\|^### \\\\`MealPlanPayload\\\\`\\\\|level_of\\\\b\" /Users/catherinehealy/Documents/NonnasCookbook/NonnasCookbook/aidlc-docs/construction/U0-shared-contracts/functional-design/domain-entities.md)",
-      "Bash(chmod +x *)"
+      "Bash(chmod +x *)",
+      "Bash(sed -i '' 's/- \\\\[ \\\\] \\\\*\\\\*Step 7\\\\*\\\\*/- [x] **Step 7**/' /Users/catherinehealy/Documents/NonnasCookbook/NonnasCookbook/aidlc-docs/construction/plans/U5-code-generation-plan.md)",
+      "Bash(sed -i '' 's/- \\\\[ \\\\] \\\\*\\\\*Step 8\\\\*\\\\*/- [x] **Step 8**/' /Users/catherinehealy/Documents/NonnasCookbook/NonnasCookbook/aidlc-docs/construction/plans/U5-code-generation-plan.md)"
     ]
   }
 }

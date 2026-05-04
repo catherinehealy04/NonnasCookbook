@@ -1,0 +1,44 @@
+# Hard resource limits override — used by: make up-limited
+# Merge with docker-compose.yml:
+#   docker compose --project-directory infra \
+#     -f infra/docker-compose.yml -f infra/docker-compose.limits.yml up -d
+#
+# Tune the values below for your machine. The defaults assume a laptop with
+# 16 GB RAM running the full stack. On 8 GB, reduce Ollama to 3g and workers to 1g.
+
+services:
+  postgres:
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+
+  redis:
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
+  backend-api:
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
+  extraction-worker:
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+
+  meal-plan-worker:
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+
+  ollama:
+    deploy:
+      resources:
+        limits:
+          memory: 6g    # reduce to 3g on 8 GB RAM machines

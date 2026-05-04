@@ -4,7 +4,7 @@
 - **Project Name**: NonnasCookbook
 - **Project Type**: Greenfield
 - **Start Date**: 2026-05-02T00:00:00Z
-- **Current Stage**: CONSTRUCTION - U0 Shared Contracts: Code Generation (Complete)
+- **Current Stage**: CONSTRUCTION - U5 Infrastructure: Infrastructure Design (awaiting approval)
 
 ## Workspace State
 - **Existing Code**: No
@@ -35,16 +35,27 @@
 
 ### CONSTRUCTION PHASE (per-unit loop)
 
-**Active unit**: U0 Shared Contracts
+**Active unit**: U5 Infrastructure
 
-#### U0 Shared Contracts
+#### U0 Shared Contracts — COMPLETE
 - [x] Functional Design — Approved 2026-05-03 (post-revision)
 - [x] NFR Requirements — Approved 2026-05-03 (post-revision; CI split into fast/perf jobs, MEM-03 reframed to O(1))
 - [x] NFR Design — Approved 2026-05-03 (post-revision; ErrorResponse uses request_id, value_objects/ sub-package, PBT-13 split correctness/timing)
-- [x] Code Generation — Complete 2026-05-03
-- [ ] Infrastructure Design — N/A (library, not deployed)
+- [x] Code Generation — Approved 2026-05-03 (all 18 steps)
+- [x] Infrastructure Design — N/A (library, not deployed)
 
-#### U1..U6 — PENDING (per-unit loop continues after U0 complete)
+#### U5 Infrastructure — IN PROGRESS
+- [x] Functional Design — SKIPPED (no business logic / no domain models)
+- [x] NFR Requirements — Approved 2026-05-03 (post-revision; with-ollama profile, Redis auth via command:)
+- [x] NFR Design — Approved 2026-05-03 (post-revision; explicit 127.0.0.1 binding, with-ollama override file)
+- [x] Infrastructure Design — Approved 2026-05-04
+- [ ] Code Generation — PENDING
+
+#### U1 Backend API — PENDING
+#### U2 Extraction Worker — PENDING
+#### U3 Meal Plan Worker — PENDING
+#### U6 ML Training — PENDING
+#### U4 Frontend — PENDING
 
 - [ ] Build and Test — PENDING (after all units complete)
 
@@ -53,6 +64,6 @@
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U0 Code Generation — all 18 steps complete
-- **Next Stage**: Code Generation completion sign-off → proceed to U1..U6 per-unit loop (or Build and Test if all units complete)
-- **Status**: Awaiting user approval of U0 Code Generation
+- **Current Stage**: U5 Infrastructure — NFR Requirements (in progress)
+- **Next Stage**: U5 NFR Design → U5 Infrastructure Design → U5 Code Generation
+- **Status**: U5 NFR Requirements plan in preparation
