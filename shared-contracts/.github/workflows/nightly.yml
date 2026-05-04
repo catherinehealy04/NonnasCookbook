@@ -1,0 +1,35 @@
+name: nightly
+
+on:
+  schedule:
+    - cron: "0 2 * * *"  # 02:00 UTC daily
+  workflow_dispatch:
+
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        run: pip install uv
+
+      - name: Restore Hypothesis DB
+        uses: actions/cache@v4
+        with:
+          path: .hypothesis
+          key: nightly-hypothesis-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: nightly-hypothesis-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: uv sync --frozen --extra dev
+
+      - name: property tests (nightly profile)
+        env:
+          HYPOTHESIS_PROFILE: nightly
+        run: uv run pytest tests/property -q

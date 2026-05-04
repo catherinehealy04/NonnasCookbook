@@ -1,0 +1,23 @@
+dimension: meal_type
+version: 1.0.0
+entries:
+  - value: breakfast
+    introduced_in: "1.0.0"
+    deprecated_in: null
+    display_name: "Breakfast"
+  - value: lunch
+    introduced_in: "1.0.0"
+    deprecated_in: null
+    display_name: "Lunch"
+  - value: dinner
+    introduced_in: "1.0.0"
+    deprecated_in: null
+    display_name: "Dinner"
+  - value: snack
+    introduced_in: "1.0.0"
+    deprecated_in: null
+    display_name: "Snack"
+  - value: dessert
+    introduced_in: "1.0.0"
+    deprecated_in: null
+    display_name: "Dessert"

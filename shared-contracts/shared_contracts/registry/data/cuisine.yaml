@@ -1,0 +1,47 @@
+dimension: cuisine
+version: 1.0.0
+entries:
+  - value: italian
+    introduced_in: "1.0.0"
+    deprecated_in: null
+    display_name: "Italian"
+  - value: french
+    introduced_in: "1.0.0"
+    deprecated_in: null
+    display_name: "French"
+  - value: chinese
+    introduced_in: "1.0.0"
+    deprecated_in: null
+    display_name: "Chinese"
+  - value: japanese
+    introduced_in: "1.0.0"
+    deprecated_in: null
+    display_name: "Japanese"
+  - value: indian
+    introduced_in: "1.0.0"
+    deprecated_in: null
+    display_name: "Indian"
+  - value: mexican
+    introduced_in: "1.0.0"
+    deprecated_in: null
+    display_name: "Mexican"
+  - value: thai
+    introduced_in: "1.0.0"
+    deprecated_in: null
+    display_name: "Thai"
+  - value: greek
+    introduced_in: "1.0.0"
+    deprecated_in: null
+    display_name: "Greek"
+  - value: spanish
+    introduced_in: "1.0.0"
+    deprecated_in: null
+    display_name: "Spanish"
+  - value: american
+    introduced_in: "1.0.0"
+    deprecated_in: null
+    display_name: "American"
+  - value: middle-eastern
+    introduced_in: "1.0.0"
+    deprecated_in: null
+    display_name: "Middle Eastern"

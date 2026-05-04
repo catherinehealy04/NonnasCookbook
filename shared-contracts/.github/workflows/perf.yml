@@ -1,0 +1,45 @@
+name: perf
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  perf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # gitleaks full-history
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        run: pip install uv
+
+      - name: Restore cached lockfile + Hypothesis DB
+        uses: actions/cache@v4
+        with:
+          path: |
+            .venv
+            .hypothesis
+          key: perf-${{ runner.os }}-${{ hashFiles('uv.lock') }}
+          restore-keys: perf-${{ runner.os }}-
+
+      - name: Install dependencies (frozen lockfile)
+        run: uv sync --frozen --extra dev
+
+      - name: perf + memory tests
+        run: uv run pytest tests/perf -q
+
+      - name: redos-checker
+        run: uv run redos-checker shared_contracts/_internal/patterns.py
+
+      - name: gitleaks (full history)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

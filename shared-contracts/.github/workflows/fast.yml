@@ -1,0 +1,40 @@
+name: fast
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        run: pip install uv
+
+      - name: Install dependencies (frozen lockfile)
+        run: uv sync --frozen --extra dev
+
+      - name: ruff lint
+        run: uv run ruff check shared_contracts tests tools
+
+      - name: ruff format check
+        run: uv run ruff format --check shared_contracts tests tools
+
+      - name: mypy
+        run: uv run mypy --strict shared_contracts
+
+      - name: check regex inventory
+        run: uv run python tools/check_regex.py
+
+      - name: unit + property tests
+        env:
+          HYPOTHESIS_PROFILE: ci
+        run: uv run pytest tests/unit tests/property -q

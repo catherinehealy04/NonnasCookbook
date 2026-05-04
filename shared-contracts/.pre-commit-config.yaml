@@ -1,0 +1,33 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.5.7
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy (shared_contracts)
+        entry: uv run mypy --strict shared_contracts
+        language: system
+        pass_filenames: false
+        types: [python]
+
+      - id: check-regex
+        name: check regex inventory
+        entry: uv run python tools/check_regex.py
+        language: system
+        pass_filenames: false
+
+      - id: validate-registry
+        name: validate registry YAML
+        entry: uv run python tools/validate_registry.py
+        language: system
+        pass_filenames: false
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.18.4
+    hooks:
+      - id: gitleaks

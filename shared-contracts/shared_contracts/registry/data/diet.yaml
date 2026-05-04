@@ -1,0 +1,23 @@
+dimension: diet
+version: 1.0.0
+entries:
+  - value: vegan
+    introduced_in: "1.0.0"
+    deprecated_in: null
+    display_name: "Vegan"
+  - value: vegetarian
+    introduced_in: "1.0.0"
+    deprecated_in: null
+    display_name: "Vegetarian"
+  - value: pescatarian
+    introduced_in: "1.0.0"
+    deprecated_in: null
+    display_name: "Pescatarian"
+  - value: gluten-free
+    introduced_in: "1.0.0"
+    deprecated_in: null
+    display_name: "Gluten-Free"
+  - value: dairy-free
+    introduced_in: "1.0.0"
+    deprecated_in: null
+    display_name: "Dairy-Free"

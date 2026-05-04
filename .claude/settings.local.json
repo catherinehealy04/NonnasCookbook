@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 *)",
+      "Read(//Users/catherinehealy/.aidlc-rule-details/construction/**)",
+      "Read(//Users/catherinehealy/**)",
+      "Bash(grep -n -B2 -A 25 \"^### \\\\`LabelEntry\\\\`\\\\|^### \\\\`Ingredient\\\\`\\\\|^### \\\\`ConfidenceReport\\\\`\\\\|^### \\\\`ConfidenceLevel\\\\`\\\\|^### \\\\`MealPlanDay\\\\`\\\\|^### \\\\`MealSlot\\\\`\\\\|^### \\\\`ShoppingList\\\\`\\\\|^### \\\\`ShoppingListItem\\\\`\\\\|^### \\\\`MealPlanPayload\\\\`\\\\|level_of\\\\b\" /Users/catherinehealy/Documents/NonnasCookbook/NonnasCookbook/aidlc-docs/construction/U0-shared-contracts/functional-design/domain-entities.md)",
+      "Bash(chmod +x *)"
+    ]
+  }
+}
