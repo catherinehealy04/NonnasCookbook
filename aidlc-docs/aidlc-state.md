@@ -4,7 +4,7 @@
 - **Project Name**: NonnasCookbook
 - **Project Type**: Greenfield
 - **Start Date**: 2026-05-02T00:00:00Z
-- **Current Stage**: CONSTRUCTION - U0 Shared Contracts: Code Generation (Plan Pending)
+- **Current Stage**: CONSTRUCTION - U0 Shared Contracts: Code Generation (Complete)
 
 ## Workspace State
 - **Existing Code**: No
@@ -41,7 +41,7 @@
 - [x] Functional Design — Approved 2026-05-03 (post-revision)
 - [x] NFR Requirements — Approved 2026-05-03 (post-revision; CI split into fast/perf jobs, MEM-03 reframed to O(1))
 - [x] NFR Design — Approved 2026-05-03 (post-revision; ErrorResponse uses request_id, value_objects/ sub-package, PBT-13 split correctness/timing)
-- [ ] Code Generation — IN PROGRESS
+- [x] Code Generation — Complete 2026-05-03
 - [ ] Infrastructure Design — N/A (library, not deployed)
 
 #### U1..U6 — PENDING (per-unit loop continues after U0 complete)
@@ -52,7 +52,7 @@
 - [ ] Operations — PLACEHOLDER
 
 ## Current Status
-- **Lifecycle Phase**: INCEPTION
-- **Current Stage**: Application Design (in progress)
-- **Next Stage**: Units Generation
-- **Status**: Application Design execution started
+- **Lifecycle Phase**: CONSTRUCTION
+- **Current Stage**: U0 Code Generation — all 18 steps complete
+- **Next Stage**: Code Generation completion sign-off → proceed to U1..U6 per-unit loop (or Build and Test if all units complete)
+- **Status**: Awaiting user approval of U0 Code Generation

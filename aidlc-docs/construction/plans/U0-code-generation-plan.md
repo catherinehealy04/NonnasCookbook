@@ -237,7 +237,7 @@ The order is chosen so each step's dependencies are present when the step runs. 
 
 ### Phase L — Documentation summaries
 
-- [ ] **Step 18** — Code summaries
+- [x] **Step 18** — Code summaries
   - `aidlc-docs/construction/U0-shared-contracts/code/code-summary.md` — file inventory with one-line description per module.
   - `aidlc-docs/construction/U0-shared-contracts/code/test-coverage-summary.md` — table mapping each NFR/BR/PBT to the file that tests it.
   - `aidlc-docs/construction/U0-shared-contracts/code/api-surface.md` — exact `from shared_contracts import ...` for consumers.
