@@ -1,0 +1,24 @@
+name: U1 Fast CI
+on: [push]
+
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend-api
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v4
+        with:
+          version: "0.5.14"
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Vulnerability scan
+        run: uv audit
+
+      - name: Unit tests
+        run: uv run pytest backend_api/tests/unit/ -v --hypothesis-seed=0 -p no:randomly

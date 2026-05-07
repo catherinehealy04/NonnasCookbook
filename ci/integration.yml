@@ -1,0 +1,33 @@
+name: U1 Integration CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend-api
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v4
+        with:
+          version: "0.5.14"
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Integration tests + benchmarks
+        run: |
+          uv run pytest backend_api/tests/integration/ -v \
+            --hypothesis-seed=0 \
+            -p no:randomly \
+            --benchmark-warmup=on \
+            --benchmark-min-rounds=5
+
+    services: {}
+    # Note: testcontainers-python provisions Postgres + Redis automatically —
+    # no pre-provisioned GitHub Actions services needed.

@@ -437,3 +437,179 @@ Ensure the system can grow as more recipes are added over time"
 **Context**: CONSTRUCTION - U5 Code Generation complete, awaiting user approval
 
 ---
+
+## U5 Code Generation — User Approval
+**Timestamp**: 2026-05-04T10:00:00Z
+**User Input**: "approved continue"
+**AI Response**: U5 Code Generation marked complete. U5 per-unit loop complete. aidlc-state.md updated. Transitioning to U1 Backend API per-unit loop.
+**Context**: CONSTRUCTION - U5 complete; U1 Backend API starting
+
+---
+
+## U1 Functional Design — Plan Created, Awaiting Answers
+**Timestamp**: 2026-05-04T10:10:00Z
+**User Input**: [Awaiting answers to U1-functional-design-plan.md]
+**AI Response**: Created aidlc-docs/construction/plans/U1-functional-design-plan.md with 10 questions: (Q1) JWT strategy — access-only vs access+refresh; (Q2) ProcessingStatus state machine — strict linear vs flexible re-processing vs retry count; (Q3) browse/search structure — single /api/recipes endpoint vs separate; (Q4) pagination — offset vs cursor vs keyset; (Q5) invitation flow — token in response only vs SMTP vs stdout stub; (Q6) is_favourited flag — LEFT JOIN vs separate call vs conditional; (Q7) embedding storage — inline column vs separate table vs defer; (Q8) soft delete vs hard delete; (Q9) meal plan API surface — three endpoints vs SSE vs two endpoints; (Q10) idempotency conflict handling — log+409 vs upsert vs advisory lock. Recommendations: Q1=A (access-only), Q2=A (strict linear, re-process = new PENDING), Q3=A (single /api/recipes), Q4=A (offset), Q5=A (token in response), Q6=A (LEFT JOIN), Q7=A (inline column), Q8=A (status-only), Q9=A (three endpoints, polling), Q10=A (log+409 per BR-ERR-04).
+**Context**: CONSTRUCTION - U1 Functional Design Part 1, plan created — awaiting answers
+
+---
+
+## U1 NFR Design — User Approval
+**Timestamp**: 2026-05-07T02:40:00Z
+**User Input**: "approved continue"
+**AI Response**: U1 NFR Design marked complete. aidlc-state.md updated. Proceeding to U1 Infrastructure Design.
+**Context**: CONSTRUCTION - U1 NFR Design approved, transitioning to Infrastructure Design
+
+---
+
+## U1 Infrastructure Design — User Approval
+**Timestamp**: 2026-05-07T03:40:00Z
+**User Input**: "approved continue"
+**AI Response**: U1 Infrastructure Design marked complete. aidlc-state.md updated. Proceeding to U1 Code Generation Part 1 (Planning).
+**Context**: CONSTRUCTION - U1 Infrastructure Design approved, transitioning to Code Generation
+
+---
+
+## U1 Code Generation — Plan Approved, Part 2 Starting
+**Timestamp**: 2026-05-07T04:10:00Z
+**User Input**: "approved"
+**AI Response**: U1 Code Generation plan approved. Executing Part 2 — generating all 30 steps in order, marking each [x] immediately upon completion.
+**Context**: CONSTRUCTION - U1 Code Generation Part 2 starting
+
+---
+
+## U1 Code Generation — Plan Revisions Applied (5 fixes)
+**Timestamp**: 2026-05-07T04:00:00Z
+**User Input**: "First, Step 24 has a rate-limiter test mismatch. Earlier design changed login limiting to IP-keyed and all requests, not 'failed attempts only.' But Step 24 says '5th attempt within window → 429; 6th after success → 200.' That no longer matches the IP/all-request simplification. I would change it to something like: 'first 5 login requests from same IP are allowed; 6th returns 429; window expiry allows requests again.' Second, Step 17 says embedding enqueue failure is non-blocking, but the plan does not say how to surface the warning in the response or audit log. Since earlier design says approval stays approved if embedding enqueue fails, I would add: 'log warning + audit entry embedding_enqueue_failed; approval response may include non-blocking warning metadata if supported.' Third, Step 20 says 'all 12 recipe endpoints,' but the list appears to include 11: browse, detail, upload, patch, approve, reject, reprocess, delete, restore, search, scan. Either change the count or add the missing endpoint. Fourth, Step 23 places idempotency PBT in unit tests with a mocked session, but the most important property of idempotency is transaction behavior under real DB constraints. It is fine to have a unit test here, but keep the real idempotency duplicate/concurrency case in integration too. Fifth, Step 27 references an infrastructure-design Dockerfile with /workspace/, --no-editable, and repo-root COPY paths, but the previous infra docs had some Dockerfile path churn. Make sure the final infrastructure design has one canonical Dockerfile layout before codegen starts."
+**AI Response**: Applied all 5 fixes. (1) Rate limiter test: rewrote Step 24 test description to match IP/all-requests semantics — '5 requests from same IP succeed; 6th returns 429; window expiry allows again; no reset on success.' (2) Embedding warning: updated Step 17 review_service.approve_recipe() to include 'log WARN + INSERT audit_log action=embedding_enqueue_failed; approval response includes warnings: list[str] with failure message if enqueue failed.' (3) Endpoint count: changed Step 20 from '12 recipe endpoints' to '11 recipe endpoints' (list was already correct). (4) Idempotency split: Step 23 unit test now covers happy-path mock only with a note that real transaction/concurrency behavior moves to integration Step 25; added test_idempotency.py to Step 25 covering SELECT FOR UPDATE serialization under concurrent delivery. (5) Dockerfile callout: Step 27 now explicitly references 'the canonical revised version from infrastructure-design.md Section 1' (WORKDIR /workspace/, --no-editable, backend-api/ prefixed COPY paths) and warns against using the earlier inconsistent version.
+**Context**: CONSTRUCTION - U1 Code Generation Part 1 plan revised (5 fixes); re-awaiting approval
+
+---
+
+## U1 Code Generation — Part 1 (Planning) Complete, Awaiting Approval
+**Timestamp**: 2026-05-07T03:50:00Z
+**User Input**: [Awaiting approval of U1-code-generation-plan.md]
+**AI Response**: Created aidlc-docs/construction/plans/U1-code-generation-plan.md. 30 steps across 12 phases: Phase A (Steps 1-2) project config (pyproject.toml, alembic.ini, env.py); Phase B (Steps 3-6) application core (settings, logging, exceptions, main); Phase C (Steps 7-10) database layer (ORM models, session, query builder, Alembic migration with FTS trigger); Phase D (Steps 11-12) domain layer (status machine with BR-STATUS-08 PENDING→FAILED, idempotency guard); Phase E (Step 13) middleware (3 files); Phase F (Step 14) infrastructure clients (Redis, local storage); Phase G (Steps 15-18) 11 services across 4 steps; Phase H (Steps 19-22) 7 router modules; Phase I (Steps 23-24) unit tests (6 files); Phase J (Steps 25-26) integration tests + perf benchmarks; Phase K (Steps 27-29) Dockerfile, CI YAML, dev compose, Makefile, .env.example; Phase L (Step 30) code-summary.md. All 13 US stories covered; all 12 DP-U1 patterns have corresponding implementation steps. Awaiting user approval to begin Part 2 (Generation).
+**Context**: CONSTRUCTION - U1 Code Generation Part 1 (Planning), awaiting plan approval
+
+---
+
+## U1 Infrastructure Design — Revisions Applied (3 fixes)
+**Timestamp**: 2026-05-07T03:30:00Z
+**User Input**: "The biggest issue is the Dockerfile path consistency. The first Dockerfile example copies pyproject.toml, uv.lock, backend_api/, and alembic/ as if the build context is backend-api/, but later the document correctly says the build context is the repo root and paths must be backend-api/pyproject.toml, backend-api/backend_api/, etc. I would remove or rewrite the first Dockerfile so there is only one canonical Dockerfile using repo-root paths. The second issue is the shared-contracts local path configuration. Your pyproject.toml says shared-contracts = { path = '../shared-contracts', editable = true }, but inside the Docker builder stage you copy it to /build/shared-contracts. From /build, ../shared-contracts would point outside /build. I would either copy backend-api/ into /build/backend-api and run uv sync from there, or change the Docker build layout so the relative path matches the lock/source config. The third thing to fix is the .dockerignore location. The document labels it backend-api/.dockerignore, but the build context is the repo root. Docker will use the .dockerignore at the build-context root, not inside backend-api/, unless using newer Dockerfile-specific ignore behavior deliberately. I would either move this to repo-root .dockerignore or name it backend-api/Dockerfile.dockerignore and confirm BuildKit support."
+**AI Response**: Applied all 3 fixes. (1) Single canonical Dockerfile: rewrote Section 1 with one Dockerfile using repo-root paths throughout. Builder stage uses WORKDIR /workspace with /workspace/backend-api/ + /workspace/shared-contracts/ to mirror the monorepo layout — resolves pyproject.toml's '../shared-contracts' path correctly. Added --no-editable to uv sync so shared-contracts is compiled into site-packages (not an editable .pth link that would point to a missing directory in the final stage). COPY from builder uses /workspace/backend-api/.venv. Final stage COPY paths all use backend-api/ prefix (repo-root-relative). (2) Removed confusing second Dockerfile snippet from Section 5; replaced with a clean prose explanation of why --no-editable is essential (editable installs leave a .pth link to /workspace/shared-contracts/ which doesn't exist in final stage) and a Makefile build target. (3) Renamed .dockerignore to backend-api/Dockerfile.dockerignore with an explanation of BuildKit auto-detection (Docker 23+ loads {Dockerfile}.dockerignore when building with -f). Updated all patterns to be repo-root-relative (backend-api/.venv/, backend-api/**/__pycache__/, etc.) and added a NOTE comment warning not to exclude shared-contracts/ or backend-api/.
+**Context**: CONSTRUCTION - U1 Infrastructure Design revised (3 fixes); re-awaiting approval
+
+---
+
+## U1 Infrastructure Design — Answers Received, Artifacts Generated, Awaiting Approval
+**Timestamp**: 2026-05-07T03:00:00Z
+**User Input**: "approve all recommendations" — Q1=B (multi-stage Dockerfile), Q2=B (uv), Q3=A (production CMD without reload + docker-compose.dev.yml dev override)
+**AI Response**: Generated infrastructure-design.md (multi-stage Dockerfile with builder/final stages; pyproject.toml structure with uv sources for shared-contracts local path; .dockerignore; uv command reference; docker-compose.dev.yml hot-reload overlay; build context from repo root; .env.example additions for U1 vars; SECURITY-10 compliance table; CI YAML sketches for fast and integration jobs) and deployment-architecture.md (build lifecycle diagram; environment table; startup sequence; daily dev workflow; Makefile targets; operational runbook with health, logs, migrations, restart procedures; security pre-deployment checklist; post-MVP deployment notes). Plan checkboxes marked [x]. Awaiting user approval.
+**Context**: CONSTRUCTION - U1 Infrastructure Design complete, awaiting user approval
+
+---
+
+## U1 Infrastructure Design — Plan Created, Awaiting Answers
+**Timestamp**: 2026-05-07T02:50:00Z
+**User Input**: [Awaiting answers to U1-infrastructure-design-plan.md]
+**AI Response**: Created aidlc-docs/construction/plans/U1-infrastructure-design-plan.md with 3 focused questions covering U1-specific infrastructure not already defined in U5: (Q1) Dockerfile structure — single-stage vs. multi-stage build (recommended: B multi-stage, removes build toolchain from runtime image); (Q2) Python dependency pinning tool — pip-tools vs. uv vs. poetry (recommended: B uv, fastest CI performance, stable lock file); (Q3) Uvicorn startup configuration — production CMD without reload + dev override via docker-compose.dev.yml (recommended: A) vs. RELOAD env var vs. always reload. U5 already defines the Compose service, networks, volumes, and health check; this plan covers only the three remaining artefacts.
+**Context**: CONSTRUCTION - U1 Infrastructure Design Part 1, plan created — awaiting answers
+
+---
+
+## U1 NFR Design — Revisions Applied (5 fixes)
+**Timestamp**: 2026-05-07T02:30:00Z
+**User Input**: "First, the status machine comment says IN_PROGRESS → FAILED is for 'failure callback OR enqueue failure,' but enqueue failure is actually PENDING → FAILED. The transition table itself includes PENDING → FAILED, so just fix that comment to avoid confusion. Second, the BodySizeMiddleware example returns {'detail': 'Request body too large'} directly. Your functional rules require every non-2xx response to validate as ErrorResponse, so this middleware should raise a typed exception or return an ErrorResponse envelope-compatible body. Third, DP-U1-DB-01 imports MAX_PAYLOAD_BYTES in db/session.py 'as convention,' but it is not used there. I would remove that import to avoid confusing codegen. Fourth, the RecipeQueryBuilder.apply_filters() example may not match the actual JSONB label shape. If labels are stored as arrays of objects like [{ 'value': 'italian' }], make sure the SQLAlchemy .contains(...) call uses the correct structure, likely a list/object containment check rather than just {'value': v}. Fifth, the scan streaming pattern checks deleted recipes for viewers, but it does not explicitly require processing_status='APPROVED' for viewers. I would add that so viewers cannot fetch scans for recipes in review, rejected, failed, or pending states."
+**AI Response**: Applied all 5 fixes to nfr-design-patterns.md. (1) Status machine comment: corrected IN_PROGRESS→FAILED comment to 'worker failure callback (JobFailure)' only; PENDING→FAILED comment already correctly references BR-STATUS-08 and DP-U1-UPLOAD-01. (2) BodySizeMiddleware: replaced {"detail": "..."} raw JSON with a proper ErrorResponse(code=VALIDATION_ERROR, message=..., details={max_bytes, content_length}, request_id from structlog contextvars).model_dump() — satisfies PBT-04; noted that exception handlers don't run in middleware so the body must be constructed directly. (3) Removed unused 'from shared_contracts import MAX_PAYLOAD_BYTES' from db/session.py skeleton. (4) JSONB containment: changed contains({"value": v}) to contains([{"value": v}]) with an explanatory comment — the list form generates 'cuisine @> [{...}]::jsonb' which correctly checks if the JSONB array contains any element with the matching value; the dict form would compare an array against a plain object (type mismatch). (5) Scan streaming: replaced single deleted_at check with role-conditional logic — viewers get 404 for any recipe not in APPROVED+not-deleted state; admins can access scans for any processing_status except soft-deleted.
+**Context**: CONSTRUCTION - U1 NFR Design revised (5 fixes); re-awaiting approval
+
+---
+
+## U1 NFR Design — Answers Received, Artifacts Generated, Awaiting Approval
+**Timestamp**: 2026-05-07T02:00:00Z
+**User Input**: "answered" — Q1=A (IP-based rate limiter key), Q2=A (fresh asyncpg connection for DB health probe), Q3=X (commit recipe row first, attempt enqueue after commit; on enqueue failure transition PENDING→FAILED + audit log + 503; admin recovers via /reprocess; avoids both orphaned files and stuck PENDING rows), Q4=C (no asyncio.create_task() in U1; all Redis enqueues await in request coroutine; if fire-and-forget ever added, use copy_context() as the rule).
+**AI Response**: Validated all answers. Q3:X requires one state machine amendment: add PENDING→FAILED as a system-initiated transition (tagged BR-STATUS-08; only via upload enqueue failure path, not via workers). Generated nfr-design-patterns.md (12 named patterns: DP-U1-MID-01 middleware stack, DP-U1-ERR-01 tiered exception handlers, DP-U1-DB-01 request-scoped session, DP-U1-UPLOAD-01 commit-then-enqueue, DP-U1-IDEM-01 idempotency guard, DP-U1-STATUS-01 status machine, DP-U1-RL-01 rate limiter, DP-U1-HEALTH-01 live/ready, DP-U1-LOG-01 structlog context, DP-U1-QUERY-01 RecipeQueryBuilder, DP-U1-FTS-01 FTS trigger, DP-U1-SCAN-01 scan streaming; each with implementation skeleton and failure-prevented callout) and logical-components.md (package layout, infrastructure components, middleware stack diagram, service-layer mapping, CI configuration, environment variables, X-U1-01 amendment text). Applied cross-unit obligation X-U1-01: updated infra/docker-compose.yml backend-api healthcheck from /health to /health/ready and start_period from 20s to 30s. Awaiting user approval.
+**Context**: CONSTRUCTION - U1 NFR Design complete, awaiting user approval
+
+---
+
+## U1 NFR Design — Plan Created, Awaiting Answers
+**Timestamp**: 2026-05-07T01:50:00Z
+**User Input**: [Awaiting answers to U1-nfr-design-plan.md]
+**AI Response**: Created aidlc-docs/construction/plans/U1-nfr-design-plan.md with 4 focused questions covering the remaining genuinely open design decisions: (Q1) Rate limiter key — client IP (simple, recommended) vs. email from body (requires body buffering) vs. both; (Q2) DB readiness check connection — fresh connection outside pool (recommended, correctly separates reachability from pool capacity) vs. pool connection (masks pool exhaustion) vs. is_closed() check only; (Q3) Job enqueue failure on upload — fail hard + roll back recipe row (recommended, avoids stuck PENDING rows) vs. soft fail with CRITICAL log vs. fail hard but keep row; (Q4) structlog context in async background tasks — copy_context() before create_task() (recommended) vs. explicit parameter passing vs. no background tasks. Most NFR design decisions were already settled in NFR Requirements stage; these 4 are the remaining ambiguous implementation choices.
+**Context**: CONSTRUCTION - U1 NFR Design Part 1, plan created — awaiting answers
+
+---
+
+## U1 NFR Requirements — User Approval
+**Timestamp**: 2026-05-07T01:40:00Z
+**User Input**: "approved continue"
+**AI Response**: U1 NFR Requirements marked complete. aidlc-state.md updated. Proceeding to U1 NFR Design.
+**Context**: CONSTRUCTION - U1 NFR Requirements approved, transitioning to NFR Design
+
+---
+
+## U1 NFR Requirements — Revisions Applied (5 fixes)
+**Timestamp**: 2026-05-07T01:30:00Z
+**User Input**: "First, the performance requirement says failed benchmarks run in the fast CI job, but the tech-stack decision later says performance benchmarks run in the integration CI job because they require the seeded DB. I would make both say integration CI. Second, the benchmark wording says it measures p99 budgets, but then gates on mean + 2σ. That is okay if you intentionally inherited the U0 convention, but it is not literally p99. I would either rename the budget from 'p99' to 'latency budget' or actually measure p99. Third, the login rate-limiting section says /api/auth/login is excluded from the general body-size middleware because it has a fixed small body. I would not exclude it. It should still be subject to the 1 MB JSON payload cap; the rate limiter is separate protection. Fourth, the scan streaming decision correctly notes that recipe_scans needs a mime_type column, but the current domain entities did not include that column. This is already flagged as X-U1-02, so it is fine, but make sure it actually gets applied before code generation. Fifth, the middleware stack explanation says FastAPI middleware is LIFO and then lists the intended outermost-to-innermost order. That is easy to implement backwards. I would add the exact app.add_middleware(...) order so codegen does not accidentally reverse it."
+**AI Response**: Applied all 5 fixes. (1) CI job consistency: changed NFR-U1-PERF-01 stage gate from 'fast CI job' to 'integration CI job'; updated TS-U1-08 to match. (2) Naming: renamed 'p99 budget' to 'latency budget' in NFR-U1-PERF-01 table header and added explanatory note clarifying that mean+2σ is the actual measurement (inherited from U0 NFR-U0-PERF-01 convention); updated TS-U1-08 to reference 'latency budgets'. (3) Body-size middleware: removed the exclusion of /api/auth/login; replaced with explicit statement that it IS subject to the 1 MB cap, with rationale that excluding it would leave a gap in defence-in-depth. (4) mime_type column: applied immediately to domain-entities.md Section 1.4 (recipe_scans DDL + bullet note) and RecipeScanOrm stub; marked X-U1-02 as Resolved in tech-stack-decisions.md cross-unit obligations table. (5) Middleware order: replaced the prose description in tech-stack-decisions.md with an explicit app.add_middleware() call block in LIFO order (BodySize last added → innermost; Security first added → outermost), with explanation of why this order matters for each layer.
+**Context**: CONSTRUCTION - U1 NFR Requirements revised (5 fixes); re-awaiting approval
+
+---
+
+## U1 NFR Requirements — Answers Received, Artifacts Generated, Awaiting Approval
+**Timestamp**: 2026-05-07T01:00:00Z
+**User Input**: "answered all questions" — Q1=A (soft CI-measured targets: browse ≤200ms, search ≤500ms, detail ≤100ms), Q2=A (JSON: 1MB, upload: 50MB/10 files), Q3=A (CORS_ORIGINS env-var allowlist), Q4=A (API security headers: nosniff, X-Frame-Options, Referrer-Policy, Cache-Control), Q5=B (slowapi in-process rate limiting: 5 fails/15min per email), Q6=A (structlog JSON with sensitive field masking), Q7=A+B (conservative pool + documented localhost TLS exception), Q8=C (live/ready split: GET /health/live and GET /health/ready), Q9=B (split: in-memory PBTs in fast CI, DB-touching PBTs in integration CI), Q10=A (U1 streams scans via authenticated endpoint).
+**AI Response**: Validated all 10 answers — no contradictions. One cross-unit flag: Q8=C (live/ready split) changes the health endpoint from /health to /health/ready, requiring an update to U5's docker-compose.yml healthcheck (documented as X-U1-01). Generated nfr-requirements.md (7 NFR groups: PERF-01..02, SEC-01..06, REL-01..02, OBS-01, TST-01, ARC-01; full Security Baseline compliance table) and tech-stack-decisions.md (9 TS-U1 entries: slowapi, structlog, CORSMiddleware, SecurityHeadersMiddleware, SQLAlchemy pool, live/ready health, testcontainers PBT split, pytest-benchmark, FileResponse scan streaming; middleware stack order; 3 cross-unit obligations). Plan checkboxes marked [x]. Awaiting user approval.
+**Context**: CONSTRUCTION - U1 NFR Requirements complete, awaiting user approval
+
+---
+
+## U1 NFR Requirements — Plan Created, Awaiting Answers
+**Timestamp**: 2026-05-07T00:30:00Z
+**User Input**: [Awaiting answers to U1-nfr-requirements-plan.md]
+**AI Response**: Created aidlc-docs/construction/plans/U1-nfr-requirements-plan.md with 10 questions: (Q1) API response-time targets — soft CI-measured targets vs. none vs. hard SLOs; (Q2) request body size limits — JSON payload cap + file upload limit; (Q3) CORS origins — env-var allowlist vs. hardcoded localhost vs. no CORS via Nginx proxy; (Q4) HTTP security headers middleware — API-appropriate set vs. full CSP+HSTS vs. none; (Q5) login brute-force protection — none at MVP vs. slowapi in-process vs. Redis-backed; (Q6) structured logging — structlog+JSON vs. stdlib+JSON vs. plain text; (Q7) DB connection pool + TLS — pool settings (conservative vs. larger) and TLS exception documentation; (Q8) health check endpoint — active dep probe vs. liveness only vs. live/ready split; (Q9) PBT CI profile — all in fast CI vs. split fast/integration vs. nightly only; (Q10) scan image serving — U1 authenticated stream vs. Nginx static vs. defer. Recommendations: Q1=A (soft targets, CI-measured), Q2=A (1MB JSON, 50MB upload/10 files), Q3=A (env-var CORS allowlist), Q4=A (API-appropriate headers, no CSP/HSTS on app server), Q5=A (no rate limiting at MVP), Q6=A (structlog JSON), Q7=A+B (conservative pool + documented TLS exception), Q8=A (active dep probe), Q9=A (all PBTs in fast CI, max_examples=50), Q10=A (U1 authenticated stream).
+**Context**: CONSTRUCTION - U1 NFR Requirements Part 1, plan created — awaiting answers
+
+---
+
+## U1 Functional Design — User Approval
+**Timestamp**: 2026-05-07T00:20:00Z
+**User Input**: "approved continue"
+**AI Response**: U1 Functional Design marked complete. aidlc-state.md updated. Proceeding to U1 NFR Requirements.
+**Context**: CONSTRUCTION - U1 Functional Design approved, transitioning to NFR Requirements
+
+---
+
+## U1 Functional Design — Second Round of Change Requests Applied
+**Timestamp**: 2026-05-07T00:10:00Z
+**User Input**: "The one thing I would still revisit is the /start endpoint being 'best-effort' and not idempotent. Accepting duplicate /start calls as a no-op is fine, but I would document the behavior for late /start calls. For example, if a recipe is already AWAITING_REVIEW, FAILED, or APPROVED, should /start return 200, 409, or 422? I would probably make duplicate IN_PROGRESS starts return 200, but any terminal or later-state /start return 409 or 422. I would also double-check the FTS trigger SQL during implementation. The concept is good, but JSONB extraction inside triggers can be fragile if the stored ingredient shape changes. Since U0 owns the ingredient schema, I would add tests that insert realistic ingredient JSON and confirm search_vector contains the expected terms."
+**AI Response**: Applied both changes. (1) /start state behavior: added BR-STATUS-07 with a full state-to-response table — PENDING→200 (transitions to IN_PROGRESS), IN_PROGRESS→200 (no-op idempotent), AWAITING_REVIEW/APPROVED/REJECTED/FAILED→422 VALIDATION_ERROR with current_status in details. Updated IDEM section note about /start to reference BR-STATUS-07 instead of "best-effort." Added inline state behavior summary to domain-entities.md JobStartNotification section. Added PBT-U1-08 to test catalogue covering the state table. Updated stage-gate checklist to include /start handler and RecipeQueryBuilder apply_fts checks. (2) FTS trigger fragility: added PBT-U1-09 to test catalogue — property test using Hypothesis-generated Ingredient instances from shared_contracts.testing.strategies, asserting that after INSERT the search_vector contains lexemes from ingredient names, raw lines, and instructions across varied JSONB shapes (null quantity, null unit, empty raw). Stage-gate checklist updated.
+**Context**: CONSTRUCTION - U1 Functional Design second revision applied; re-awaiting approval
+
+---
+
+## U1 Functional Design — User Change Requests Applied
+**Timestamp**: 2026-05-07T00:00:00Z
+**User Input**: "I would make the worker write policy explicit across the design: U2 and U3 should never write directly to the database. They can read from Postgres if needed, but all state-changing operations should go through U1's /internal/* callback endpoints so U1 remains the sole database writer. I would resolve the status transition mismatch in the extraction callback flow. Right now, the business logic allows an extraction result to move a recipe from either PENDING or IN_PROGRESS to AWAITING_REVIEW, but the business rules only allow IN_PROGRESS → AWAITING_REVIEW. I would either keep the stricter state machine and require workers to mark jobs as IN_PROGRESS before posting results, or explicitly add PENDING → AWAITING_REVIEW as an allowed transition if that leniency is intentional. I would update the upload validation rules to include PDF files. The current flow only lists JPEG, PNG, and WebP, but the requirements mention scanned recipes as images or PDFs. I would add application/pdf to the accepted MIME types so the implementation matches the expected upload behavior. I would expand the full-text search design beyond just title and description. The current FTS index is too narrow for the search requirements, which include ingredients, instructions, notes or stories, source attribution, and tags. I would either build a generated search_vector column or make sure the query/index includes all searchable recipe content. I would finalize the embedding model and vector dimension before generating migrations. The separate recipe_embeddings table is the right choice, but VECTOR(768) is still hardcoded. Since the broader design leaves room for 384- or 768-dimensional embeddings, I would make that decision explicit now so the schema does not accidentally lock in the wrong assumption. I would fix the invitation and registration flow around email. The users table requires a unique email, but the registration request currently only includes username and password. I would either have the admin create an invitation tied to an email address, or add email to the registration request. I prefer tying the invitation to an email because it gives the admin tighter control over who can join. I would clarify how embedding callbacks are represented in job_results. Right now, the idempotency table only distinguishes recipe and meal_plan targets, while embedding callbacks also use the same mechanism. I would either document that embedding callbacks use target_type='recipe', or add a clearer job_type field so extraction, embedding, and meal-plan callbacks can be distinguished cleanly."
+**AI Response**: Applied all 7 changes. (1) Worker write policy: added BR-ARCH-01 to business-rules.md; added architectural invariant note to both domain-entities.md intro and business-logic-model.md intro; updated U5 Compose note that U2/U3 get read-only DSN. (2) Status transition: chose strict approach — added POST /internal/recipes/{id}/start and POST /internal/meal-plans/{id}/start endpoints (JobStartNotification body); updated StatusMachine allowed transitions (PENDING→IN_PROGRESS only via /start, IN_PROGRESS→AWAITING_REVIEW via extraction-result); updated BR-STATUS-01 with /start requirement; updated both flow diagrams. (3) PDF: added application/pdf to MIME types in BR-UPLOAD-01, upload flow diagram, and RecipeUploadMetadata note. (4) FTS: replaced inline FTS index with trigger-maintained search_vector TSVECTOR column; added full trigger function (title weight A, description B, ingredients C, instructions D) to domain-entities.md; updated BR-BROWSE-05 to reference search_vector; updated RecipeQueryBuilder apply_fts docstring; updated search flow diagram. (5) Embedding dimension: added BR-EMB-00 declaring EMBEDDING_DIM=768 as the fixed decision; updated recipe_embeddings DDL comment; added EMBEDDING_DIM validation to EmbeddingResult U0 amendment; added EMBEDDING_DIM constant to shared_contracts requirement. (6) Invitation email: added email column to invitations DDL; added BR-INV-07; updated InvitationOrm, InvitationCreateRequest (add email), InvitationResponse (echo email); removed email from RegisterRequest; updated registration flow to read email from invitation. (7) job_results callback_type: replaced target_type VARCHAR(20) with callback_type VARCHAR(30) with five enum values; updated JobResultOrm; updated BR-IDEM-01 with per-endpoint callback_type mapping; noted /start does not use idempotency guard.
+**Context**: CONSTRUCTION - U1 Functional Design, user change requests applied; re-awaiting approval
+
+---
+
+## U1 Code Generation — All 30 Steps Complete
+**Timestamp**: 2026-05-06T12:00:00Z
+**User Input**: "[session resumed from context summary — continuation of approved code generation plan execution]"
+**AI Response**: Completed Steps 29 and 30. Step 29: added COMPOSE_DEV variable and 5 new Makefile targets (build-backend-api, dev, dev-down, shell-backend, logs-backend) to repo-root Makefile; fixed env var naming inconsistency (JWT_SECRET→JWT_SECRET_KEY, INTERNAL_API_TOKEN→INTERNAL_TOKEN) in both infra/.env.example and Makefile check-env; appended U1 env vars section to infra/.env.example (DATABASE_URL, DATABASE_URL_RAW, CORS_ORIGINS_RAW, LOG_FORMAT, LOG_LEVEL, STORAGE_ROOT, MAX_UPLOAD_BYTES, MAX_UPLOAD_FILES). Step 30: created aidlc-docs/construction/U1-backend-api/code/code-summary.md with file inventory (68 files), design pattern implementation table, story-to-endpoint mapping (24 endpoints), PBT coverage table (16 properties), and known constraints. All 30 plan checkboxes marked [x]. aidlc-state.md updated to mark U1 Code Generation complete.
+**Context**: CONSTRUCTION - U1 Backend API Code Generation, Part 2 execution — all steps complete
+
+---
+
+## U1 Functional Design — Answers Received, Artifacts Generated, Awaiting Approval
+**Timestamp**: 2026-05-06T00:00:00Z
+**User Input**: "I answered the questions" — Q1=A (access-only JWT, 8h), Q2=C (strict state machine + reprocessing_count field for retry visibility), Q3=C (separate /api/recipes and /api/search with shared RecipeQueryBuilder; C-04 Search is its own component), Q4=A (offset pagination), Q5=A (token in API response only), Q6=A (is_favourited via LEFT JOIN on all list/detail responses), Q7=B (separate recipe_embeddings table with model_version for ML versioning), Q8=C (soft-delete column deleted_at; REJECTED/FAILED stay by status), Q9=A (three endpoints: POST + GET/{id} + GET list, client polls), Q10=A (log and return 409 immediately per BR-ERR-04).
+**AI Response**: Validated all 10 answers — no contradictions. Q2:C and Q8:C are orthogonal (reprocessing_count on status dimension, deleted_at on delete dimension). Q7:B noted as requiring U0 additions: EmbeddingRefreshJob (CP-Job) and POST /internal/recipes/{id}/embedding internal endpoint. Q3:C aligns with C-04 Search as a first-class component. Generated three artifacts: domain-entities.md (9 DB tables, ORM stubs, U1-owned DTOs, U0 amendment requirements, RecipeQueryBuilder domain concept, API endpoint inventory, coverage map), business-rules.md (8 rule areas: MIRROR, AUTH, STATUS, DEL, BROWSE, PAGE, INV, EMB, IDEM, APPROVE, MEAL, FAV; 7 PBT properties), business-logic-model.md (10 flow diagrams, component-to-entity map, full status state diagram, decision summary table). Plan checkboxes marked [x]. Awaiting user approval.
+**Context**: CONSTRUCTION - U1 Functional Design complete, awaiting user approval
+
+---

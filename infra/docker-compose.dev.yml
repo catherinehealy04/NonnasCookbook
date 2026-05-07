@@ -1,0 +1,17 @@
+# infra/docker-compose.dev.yml
+# Dev overlay: adds hot-reload + source mount to backend-api.
+# Usage: docker compose -f infra/docker-compose.yml -f infra/docker-compose.dev.yml up
+# Never used in production.
+
+services:
+  backend-api:
+    command: >
+      uvicorn backend_api.main:app
+      --host 0.0.0.0
+      --port 8000
+      --reload
+      --reload-dir /app/backend_api
+    volumes:
+      # Mount source read-only; container can never write back to host
+      - ../backend-api/backend_api:/app/backend_api:ro
+      - ../backend-api/alembic:/app/alembic:ro

@@ -1,0 +1,24 @@
+# backend-api/Dockerfile.dockerignore
+# Applied by BuildKit (Docker 23+) when building with: docker build -f backend-api/Dockerfile ...
+# All paths are relative to the build context root (repo root).
+
+# Exclude backend-api development/build artifacts
+backend-api/.venv/
+backend-api/.uv-cache/
+backend-api/**/__pycache__/
+backend-api/**/*.pyc
+backend-api/**/*.pyo
+backend-api/.pytest_cache/
+backend-api/.hypothesis/
+backend-api/.coverage
+backend-api/htmlcov/
+backend-api/**/*.egg-info/
+backend-api/dist/
+
+# Exclude repo-level noise
+.git/
+.gitignore
+**/*.md
+
+# NOTE: shared-contracts/ and backend-api/ source ARE intentionally included.
+# Do NOT add glob patterns that would exclude them — the builder stage needs both.
