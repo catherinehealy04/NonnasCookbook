@@ -1,11 +1,11 @@
-name: U1 Integration CI
+name: Integration CI
 on:
   push:
     branches: [main]
   pull_request:
 
 jobs:
-  integration:
+  integration-backend-api:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -28,6 +28,31 @@ jobs:
             --benchmark-warmup=on \
             --benchmark-min-rounds=5
 
-    services: {}
     # Note: testcontainers-python provisions Postgres + Redis automatically —
     # no pre-provisioned GitHub Actions services needed.
+
+  integration-extraction-worker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: extraction-worker
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v4
+        with:
+          version: "0.5.14"
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends \
+            tesseract-ocr tesseract-ocr-eng tesseract-ocr-ita \
+            poppler-utils libgl1
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Integration tests
+        run: uv run pytest tests/integration/ -v --hypothesis-seed=0 -p no:randomly
+
+    # Note: testcontainers-python provisions Postgres + Redis automatically.

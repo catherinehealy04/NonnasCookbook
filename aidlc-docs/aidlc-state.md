@@ -4,7 +4,7 @@
 - **Project Name**: NonnasCookbook
 - **Project Type**: Greenfield
 - **Start Date**: 2026-05-02T00:00:00Z
-- **Current Stage**: CONSTRUCTION - U1 Backend API: Code Generation COMPLETE — awaiting stage sign-off
+- **Current Stage**: CONSTRUCTION - U2 Extraction Worker: Functional Design in progress
 
 ## Workspace State
 - **Existing Code**: No
@@ -35,7 +35,7 @@
 
 ### CONSTRUCTION PHASE (per-unit loop)
 
-**Active unit**: U1 Backend API
+**Active unit**: U3 Meal Plan Worker (next)
 
 #### U0 Shared Contracts — COMPLETE
 - [x] Functional Design — Approved 2026-05-03 (post-revision)
@@ -49,7 +49,7 @@
 - [x] NFR Requirements — Approved 2026-05-03 (post-revision; with-ollama profile, Redis auth via command:)
 - [x] NFR Design — Approved 2026-05-03 (post-revision; explicit 127.0.0.1 binding, with-ollama override file)
 - [x] Infrastructure Design — Approved 2026-05-04
-- [ ] Code Generation — PENDING
+- [x] Code Generation — Complete 2026-05-07 (all 14 steps; checkbox reconciled from plan file)
 
 #### U1 Backend API — COMPLETE
 - [x] Functional Design — Approved 2026-05-07 (post-revision x2)
@@ -57,7 +57,12 @@
 - [x] NFR Design — Approved 2026-05-07 (post-revision)
 - [x] Infrastructure Design — Approved 2026-05-07 (post-revision)
 - [x] Code Generation — Complete 2026-05-06 (all 30 steps)
-#### U2 Extraction Worker — PENDING
+#### U2 Extraction Worker — COMPLETE
+- [x] Functional Design — Approved 2026-05-07 (post-revision: embedding deferred to post-approval)
+- [x] NFR Requirements — Approved 2026-05-07 (post-revision x5)
+- [x] NFR Design — Approved 2026-05-07 (post-revision x5)
+- [x] Infrastructure Design — Approved 2026-05-07
+- [x] Code Generation — Complete 2026-05-07 (all 23 steps)
 #### U3 Meal Plan Worker — PENDING
 #### U6 ML Training — PENDING
 #### U4 Frontend — PENDING
@@ -69,6 +74,6 @@
 
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
-- **Current Stage**: U1 Backend API — Code Generation complete; awaiting user sign-off
-- **Next Stage**: U2 Extraction Worker per-unit loop
-- **Status**: All 30 code generation steps complete; code-summary.md written; awaiting user confirmation to proceed to U2
+- **Current Stage**: U2 Extraction Worker — Complete
+- **Next Stage**: U3 Meal Plan Worker
+- **Status**: U2 code generation complete (all 23 steps). Ready to begin U3.

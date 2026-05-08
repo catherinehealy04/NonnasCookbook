@@ -606,6 +606,126 @@ Ensure the system can grow as more recipes are added over time"
 
 ---
 
+## U2 Extraction Worker — Infrastructure Design Complete
+**Timestamp**: 2026-05-07T14:15:00Z
+**User Input**: "questions were answered" — Q1:A (dedicated reader Postgres role in infra/initdb/02-readonly-role.sql), Q2:C (MODEL_ARTEFACTS_PATH configurable, default ./ml-training/models bind mount), Q3:A (python:3.12-slim-bookworm + explicit apt-get for tesseract-ocr, tesseract-ocr-eng, tesseract-ocr-ita, poppler-utils, libgl1), Q4:C (stub mode starts without Ollama; with-ollama profile adds ollama-init dependency)
+**AI Response**: Generated infrastructure-design.md (7 sections: Compose service def, with-ollama overlay, limits overlay, Postgres reader role SQL, volume/mount summary, env vars for .env.example, network access summary) and deployment-architecture.md (6 sections: multi-stage Dockerfile, build context layout, U5 files modified by U2, Makefile targets, startup sequence diagram, CI integration). Key decisions: scan-storage volume mounted read-only; no host port mapping for health server; 02-readonly-role.sql creates reader role with DEFAULT PRIVILEGES for future Alembic tables; Dockerfile.dockerignore excludes ml-training/models to avoid bloating image. All 3 plan checkboxes marked [x].
+**Context**: CONSTRUCTION - U2 Extraction Worker, Infrastructure Design complete, awaiting user approval
+
+---
+
+## U2 Extraction Worker — NFR Design Approved, Infrastructure Design Started
+**Timestamp**: 2026-05-07T14:05:00Z
+**User Input**: "continue to next stage"
+**AI Response**: NFR Design approved. Proceeding to Infrastructure Design for U2 Extraction Worker.
+**Context**: CONSTRUCTION - U2 Extraction Worker, Infrastructure Design stage initiated
+
+---
+
+## U2 Extraction Worker — NFR Design Revised (5 changes)
+**Timestamp**: 2026-05-07T14:00:00Z
+**User Input**: "First, fix the shutdown pseudocode... Second, make requeue-on-timeout remove the exact current job... Third, the circuit breaker should use a lock... Fourth, the OCR stub says it skips the filesystem... Fifth, health server binding should be clearer..."
+**AI Response**: Applied all 5 changes. (1) Shutdown: rewrote consumer loop so drain timeout only applies after shutdown_event fires, not during normal job processing; normal jobs just `await current_task` with no outer timeout; shutdown drain wraps `asyncio.shield(current_task)` only after `await shutdown_event.wait()`. (2) Requeue: replaced `LMOVE extraction_inflight extraction RIGHT LEFT` with `LREM extraction_inflight 1 current_job_json` + `LPUSH extraction current_job_json`; added explanation of why LMOVE is wrong for a shared global list. (3) Circuit breaker: replaced plain dataclass with class using `asyncio.Lock`; all state transitions use `async with self._lock`; all methods are now async; added rationale (read-check-write across two attributes, explicit lock improves testability). (4) OCR stub: fixed in logical-components.md — stub now still loads/validates scan path from filesystem; only OpenCV preprocessing and Tesseract subprocess are bypassed. (5) Health server: changed binding from `0.0.0.0` to `127.0.0.1` in nfr-design-patterns.md; added binding note explaining Docker healthcheck works on loopback, and `HEALTH_BIND` env var for future orchestrator needs.
+**Context**: CONSTRUCTION - U2 Extraction Worker, NFR Design revised; re-awaiting approval
+
+---
+
+## U2 Extraction Worker — NFR Design Complete
+**Timestamp**: 2026-05-07T13:45:00Z
+**User Input**: "answered"
+**AI Response**: Validated all 5 answers — no ambiguities. Q1:B (dedicated ThreadPoolExecutor, max_workers=WORKER_CONCURRENCY), Q2:C (OCR via asyncio.create_subprocess_exec with process-level kill on timeout), Q3:B (in-process circuit breaker state machine, no library), Q4:C (global extraction_inflight key + Redis SET NX recovery lock), Q5:C (loop.add_signal_handler preferred + signal.signal fallback). Generated nfr-design-patterns.md (8 patterns: EXEC-01, OCR-01, CB-01, LEASE-01, SHUTDOWN-01, HEALTH-01, LOG-01, METRIC-01) and logical-components.md (12 components with file map, descriptions, and runtime interaction diagram). Key design detail: OCR preprocessing still runs in ThreadPoolExecutor; only Tesseract itself runs as subprocess. Two OllamaCircuitBreaker instances (LLM + embed). Two JobConsumerLoop instances (extraction + embedding_refresh). All 3 plan checkboxes marked [x].
+**Context**: CONSTRUCTION - U2 Extraction Worker, NFR Design complete, awaiting user approval
+
+---
+
+## U2 Extraction Worker — NFR Requirements Approved, NFR Design Started
+**Timestamp**: 2026-05-07T13:35:00Z
+**User Input**: "continue to next stage"
+**AI Response**: NFR Requirements approved. Proceeding to NFR Design for U2 Extraction Worker.
+**Context**: CONSTRUCTION - U2 Extraction Worker, NFR Design stage initiated
+
+---
+
+## U2 Extraction Worker — NFR Requirements Revised (5 changes)
+**Timestamp**: 2026-05-07T13:30:00Z
+**User Input**: "I would revise the OCR timeout wording so that OCR_TIMEOUT_SECONDS applies to the whole scan rather than to each individual page... I would also revise the graceful shutdown section because plain Redis BRPOP does not provide a visibility timeout by itself... I would change the default health server port from 8001 to something clearly worker-specific, such as 8092... I would reword the integration testing section so it does not describe the tests as fully end-to-end when U1 is mocked... I would also correct the dependency-list formatting so the pyproject.toml example uses valid PEP 621 syntax."
+**AI Response**: Applied all 5 changes. (1) OCR_TIMEOUT_SECONDS: changed from "per scan page" to "total OCR budget for a single scan — all pages combined, after MAX_PDF_PAGES cap". (2) Graceful shutdown: replaced vague "visibility timeout" text with full BLMOVE in-flight lease pattern (BLMOVE extraction extraction_inflight LEFT RIGHT; LREM on completion; startup recovery loop; requeue on drain timeout); added queue consumer section to tech-stack-decisions.md explaining why BRPOP is insufficient. (3) Port: replaced all 8001 occurrences with 8092 in nfr-requirements.md; updated tech-stack-decisions.md health server section. (4) Integration test wording: renamed "Integration tests" to "U2 integration tests"; removed "end-to-end" language; noted U1 mocked via httpx.MockTransport; reserved "end-to-end" for cross-unit tests; added assertion about extraction_inflight being cleared. (5) pyproject.toml: rewrote as valid PEP 621 with dependencies as list under [project]; moved shared-contracts to [tool.uv.sources] editable path source; used [dependency-groups] (PEP 735/uv) for dev deps; added [tool.pytest.ini_options] and [tool.coverage.run].
+**Context**: CONSTRUCTION - U2 Extraction Worker, NFR Requirements revised; re-awaiting approval
+
+---
+
+## U2 Extraction Worker — NFR Requirements Complete
+**Timestamp**: 2026-05-07T13:15:00Z
+**User Input**: "answered"
+**AI Response**: Validated all 7 answers — no ambiguities. Q1:B (60s soft target, log WARNING), Q2:A (per-component timeouts: OCR_TIMEOUT_SECONDS, LLM_TIMEOUT_SECONDS, EMBED_TIMEOUT_SECONDS), Q3:A (graceful SIGTERM drain, SHUTDOWN_TIMEOUT_SECONDS=300), Q4:B (CRITICAL log + prometheus counter extraction_dlq_total), Q5:B (4 CPUs, 4 GB RAM), Q6:B (asyncio.start_server health server on port 8001, /health/live + /health/ready + /metrics), Q7:C (configurable EMBEDDING_MODEL, nomic-embed-text default, 768-dim enforced). Generated nfr-requirements.md (8 NFR areas: PERF, REL, AVAIL, SCALE, SEC, OBS, TEST) and tech-stack-decisions.md (full dependency list including tesseract-ocr-ita for Italian recipe text, asyncio.start_server health server rationale, prometheus-client for DLQ counter). All 3 plan checkboxes marked [x].
+**Context**: CONSTRUCTION - U2 Extraction Worker, NFR Requirements complete, awaiting user approval
+
+---
+
+## U2 Extraction Worker — Functional Design Approved, NFR Requirements Started
+**Timestamp**: 2026-05-07T13:05:00Z
+**User Input**: "continue to next stage"
+**AI Response**: Functional Design approved. Updating aidlc-state.md. Proceeding to NFR Requirements for U2 Extraction Worker.
+**Context**: CONSTRUCTION - U2 Extraction Worker, NFR Requirements stage initiated
+
+---
+
+## U2 Extraction Worker — Functional Design Change: Embedding Deferred to Post-Approval
+**Timestamp**: 2026-05-07T13:00:00Z
+**User Input**: "right now the docs say every successful extraction goes to AWAITING_REVIEW in v1, regardless of auto_accept. But they also say embeddings are generated for every extraction job, regardless of confidence or auto-accept. That is risky because I may edit the recipe during review, making the embedding stale before the recipe is approved. Recommended change: For v1, make embedding generation happen after approval, not at extraction completion. Either U1 triggers embedding after admin approval, or U2 only embeds if/when U1 tells it the recipe is approved. I'd change BR-U2-EMBED-01 to: Embedding is generated only for recipes that are approved. In v1, because all extraction results are sent to AWAITING_REVIEW, embedding generation is deferred until U1 approval/re-embedding workflow triggers it."
+**AI Response**: Applied change across all 3 artifacts. (1) business-logic-model.md: removed C-16 from extraction pipeline flow; added 'v1 embedding deferral' note to overview; added new 'Deferred Embedding Path' section showing U1 enqueues EmbeddingRefreshJob → embedding_refresh queue → C-16 → POST /embedding; split stub mode into extraction stubs and embedding refresh stubs; updated component interaction summary into two tables. (2) business-rules.md: replaced BR-U2-EMBED-01 with user's proposed wording; added BR-U2-EMBED-01a for the embedding_refresh consumer reading approved recipe text; updated stub fixtures note (embedding stub is embedding_refresh pipeline only); updated PBT-U2-05 to assert extraction jobs do NOT produce /embedding callbacks; added PBT-U2-05b for embedding-refresh jobs. (3) domain-entities.md: moved EmbeddingResult and EmbeddingRefreshJob into new section 3b; updated U0 amendments table (EmbeddingResult now 'post-approval, not extraction'); annotated EMBEDDING_MODEL env var as embedding refresh pipeline only.
+**Context**: CONSTRUCTION - U2 Extraction Worker, Functional Design change applied; re-awaiting approval
+
+---
+
+## U2 Extraction Worker — Functional Design Complete
+**Timestamp**: 2026-05-07T12:30:00Z
+**User Input**: "answered"
+**AI Response**: Validated all 9 answers — no ambiguities. Q1a:C (WORKER_CONCURRENCY=1 default, configurable), Q1b:C (retry+DLQ+mark FAILED), Q2a:C (adaptive preprocessing), Q2b:C (concat+cap at MAX_PDF_PAGES=10), Q3:B (Ollama JSON mode + Pydantic + 3 retries), Q4a:C (CLASSIFIER_THRESHOLD=0.5, configurable), Q4b:A (store all above threshold), Q5a:C (AUTO_ACCEPT_THRESHOLD=0.85, configurable), Q5b:B (compute auto_accept but always send AWAITING_REVIEW in v1), Q6a:A (always embed), Q6b:A (full content: title+ingredients+instructions), Q7:B (realistic deterministic stubs), Q8:B (exponential backoff retry 3x → DLQ + critical log), Q9:B (scan metadata + recipe status). Generated 3 artifacts: business-logic-model.md, business-rules.md, domain-entities.md. Key design decisions: calibration formula (OCR×0.3 + LLM×0.5 + class×0.2), DlqEntry schema preserves computed results on CALLBACK_FAILURE, 2 new U0 types required (ExtractionResultPayload, ConfidenceReportPayload), 15 env vars specified. All 4 plan checkboxes marked [x].
+**Context**: CONSTRUCTION - U2 Extraction Worker, Functional Design complete, awaiting user approval
+
+---
+
+## U2 Extraction Worker — Session Resumed, U5 Reconciled, U2 Functional Design Started
+**Timestamp**: 2026-05-07T12:00:00Z
+**User Input**: "using aidlc, picking up where we left off, I have a few questions before we continue: why are there so many empty __init__.py files in each directory? and should we be using a dependency management system like maven? continue to U2" / "lets make sure that U5 Code Generation is complete and keep the documentation up to date and then lets move on to unit 2"
+**AI Response**: (1) Answered pre-continuation questions about __init__.py (required Python package markers) and dependency management (uv+pyproject.toml is already the equivalent of Maven). (2) Verified U5 Code Generation: all 14 plan steps were marked [x] and all 14 files confirmed present on disk (docker-compose.yml, docker-compose.with-ollama.yml, docker-compose.prod.yml, docker-compose.limits.yml, redis/redis.conf, initdb/01-extensions.sql, scripts/ollama-init.sh, scripts/backup.sh, .env.example, .gitignore, Makefile, infra/README.md, infra/DEPLOY.md, aidlc-docs/.../code-summary.md). Reconciled aidlc-state.md: U5 Code Generation checkbox now [x]. Updated current stage to U2 Functional Design in progress. Proceeding to U2 per-unit loop.
+**Context**: CONSTRUCTION - U5 Code Generation reconciled; U2 Extraction Worker Functional Design initiated
+
+---
+
+## U2 Code Generation — Complete (all 23 steps)
+**Timestamp**: 2026-05-07T14:00:00Z
+**User Input**: N/A (execution phase)
+**AI Response**: Completed all 23 steps: (1-2) Added EmbeddingRefreshJob and EmbeddingResult to shared-contracts. (3) Created extraction-worker project structure and pyproject.toml. (4-19) Generated all application modules: settings, logging_config, metrics, circuit_breaker, u1_client, health_server, inflight_lease, retry_coordinator, calibrator, ocr_processor, extraction_client, classifier_service, embedding_client, job_consumer (ExtractionConsumer + EmbeddingConsumer), main.py, prompts/extraction.txt. (20-21) Created unit tests (5 files covering PBT-U2-02/03/04 and component tests) and integration tests (conftest + 2 test files covering PBT-U2-05/05b/01). (22) Updated ci/fast.yml and ci/integration.yml with parallel U2 jobs. (23) Created code-summary.md. aidlc-state.md updated: U2 COMPLETE.
+**Context**: CONSTRUCTION - U2 Code Generation complete; all 23 checkboxes marked [x]
+
+---
+
+## U2 Code Generation — Plan Approved, Execution Started
+**Timestamp**: 2026-05-07T13:15:00Z
+**User Input**: "approved, go ahead"
+**AI Response**: User approved the 23-step U2 code generation plan. Beginning execution from Step 1.
+**Context**: CONSTRUCTION - U2 Code Generation Part 2 (Generation) — in progress
+
+---
+
+## U2 Code Generation — Approval Prompt Issued
+**Timestamp**: 2026-05-07T13:00:00Z
+**User Input**: "continue to code generation for U2"
+**AI Response**: Loaded all U2 design artifacts (functional-design, nfr-requirements, nfr-design, infrastructure-design). Loaded code-generation.md rule file. Read existing shared-contracts to understand actual types (ExtractionResult, ConfidenceReport, ExtractionJob already present; EmbeddingRefreshJob + EmbeddingResult need to be added). Confirmed uv 0.5.14 is already pinned in CI. Created U2 code generation plan (23 steps) at aidlc-docs/construction/plans/U2-code-generation-plan.md. Presenting plan for user approval.
+**Context**: CONSTRUCTION - U2 Code Generation Part 1 (Planning) — awaiting user approval
+
+---
+
+## U2 Infrastructure Design — Review Corrections Applied and Approved
+**Timestamp**: 2026-05-07T12:30:00Z
+**User Input**: "i am reviewing the infrastructure-design documents for U2 and here are some issues I found 1. The read-only role SQL needs a safer password strategy. This part is a bit shaky: CREATE ROLE reader WITH LOGIN PASSWORD :'READER_PASSWORD'; passed via POSTGRES_INITDB_ARGS or Docker secret / env-substituted value. Plain Postgres init scripts do not automatically substitute :'READER_PASSWORD' unless you are running through psql with variables explicitly passed. I'd either use a small shell init script that calls psql -v READER_PASSWORD=\"$READER_PASSWORD\" or keep local dev simple with a clearly marked dev password. 2. HEALTH_BIND=127.0.0.1 conflicts with the design text. The Compose doc says the health server is internal-only and not host-mapped, which is good. But .env.example sets HEALTH_BIND=127.0.0.1, while the NFR design pattern previously used 0.0.0.0. Inside a container, 127.0.0.1 is okay for Docker's own healthcheck, but other containers would not be able to reach it. Since only the container healthcheck needs it, either remove HEALTH_BIND or explicitly document that the health server binds to localhost because no other service calls it. 3. The with-Ollama override comment is inaccurate. This line says: existing extraction-worker and meal-plan-worker entries already present from U5. U5 may have had the base topology, but U2 is adding extraction-worker. I'd reword it to avoid implying U5 already contained this exact service. 4. The Dockerfile may not install the local shared-contracts package correctly unless the path source is copied exactly as pyproject.toml expects. The Dockerfile copies shared-contracts/ and then runs uv sync --frozen --no-dev --compile-bytecode --no-editable. That is probably fine, but only if the extraction-worker/pyproject.toml path dependency points to ../shared-contracts. I'd add one sentence saying the relative path must match the copied layout. 5. CI mentions uv audit; verify that is actually available in your uv setup. The deployment doc says fast CI runs uv sync → uv audit → pytest. If your existing U1 CI already uses that, fine. If not, use pip-audit or remove the audit step from this doc."
+**AI Response**: Applied all five corrections: (1) Converted 02-readonly-role.sql to 02-readonly-role.sh — shell script uses psql heredoc so $READER_PASSWORD is shell-expanded before execution; added ${READER_PASSWORD:?} guard for early failure. Updated the U5-files table in deployment-architecture.md to match the .sh extension. (2) Added inline comment to HEALTH_BIND=127.0.0.1 in .env.example section explaining it is intentional since only the container's own healthcheck reaches this endpoint. (3) Rewrote the with-ollama YAML comment to accurately state extraction-worker is added by U2 and meal-plan-worker entries from U5 are preserved unchanged. (4) Added a Path dependency requirement callout in deployment-architecture.md Section 2 documenting that extraction-worker/pyproject.toml must use ../shared-contracts and explaining how this maps to the Docker COPY layout. (5) Added a note to the CI table that uv audit requires uv ≥ 0.5.0 with guidance to substitute pip-audit or drop the step if the pinned version predates it.
+**Context**: CONSTRUCTION - U2 Infrastructure Design corrections reviewed and applied; user approved
+
+---
+
 ## U1 Functional Design — Answers Received, Artifacts Generated, Awaiting Approval
 **Timestamp**: 2026-05-06T00:00:00Z
 **User Input**: "I answered the questions" — Q1=A (access-only JWT, 8h), Q2=C (strict state machine + reprocessing_count field for retry visibility), Q3=C (separate /api/recipes and /api/search with shared RecipeQueryBuilder; C-04 Search is its own component), Q4=A (offset pagination), Q5=A (token in API response only), Q6=A (is_favourited via LEFT JOIN on all list/detail responses), Q7=B (separate recipe_embeddings table with model_version for ML versioning), Q8=C (soft-delete column deleted_at; REJECTED/FAILED stay by status), Q9=A (three endpoints: POST + GET/{id} + GET list, client polls), Q10=A (log and return 409 immediately per BR-ERR-04).
